@@ -16,6 +16,13 @@ const Submission = mongoose.model('Submission', new mongoose.Schema({
 }, { timestamps: true }));
 
 const app = express();
+app.use((req, res, next) => {
+  // Lets the frontend, hosted on another domain, call this API
+  res.set('Access-Control-Allow-Origin', process.env.CLIENT_ORIGIN || '*');
+  res.set('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.use(express.json({ limit: '50kb' }));
 
 app.get('/api/questions', (req, res) => {
